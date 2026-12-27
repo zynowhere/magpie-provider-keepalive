@@ -18,7 +18,7 @@
 在 Magpie 插件市场搜索 `magpie-provider-keepalive`，或通过命令行安装：
 
 ```bash
-magpie plugin add github:IveDoodle/magpie-provider-keepalive
+magpie plugin add github:zynowhere/magpie-provider-keepalive
 ```
 
 ## 开源协议

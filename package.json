@@ -14,13 +14,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/IveDoodle/magpie-provider-keepalive.git"
+    "url": "https://github.com/zynowhere/magpie-provider-keepalive.git"
   },
-  "homepage": "https://github.com/IveDoodle/magpie-provider-keepalive#readme",
+  "homepage": "https://github.com/zynowhere/magpie-provider-keepalive#readme",
   "bugs": {
-    "url": "https://github.com/IveDoodle/magpie-provider-keepalive/issues"
+    "url": "https://github.com/zynowhere/magpie-provider-keepalive/issues"
   },
-  "author": "IveDoodle",
+  "author": "zynowhere",
   "scripts": {
     "start": "node server.mjs"
   },
