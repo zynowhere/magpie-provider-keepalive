@@ -1,0 +1,1548 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>供应商保活</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --surface: #161b24;
+      --surface-2: #1d2430;
+      --border: #2a3342;
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --accent: #34d399;
+      --accent-bg: rgba(52, 211, 153, 0.14);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --blue: #60a5fa;
+      --blue-bg: rgba(96, 165, 250, 0.14);
+    }
+    html[data-theme="light"] {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-2: #f0f3f6;
+      --border: #d0d7de;
+      --fg: #1f2328;
+      --muted: #59636e;
+      --accent: #0f766e;
+      --accent-bg: rgba(15, 118, 110, 0.12);
+      --danger: #cf222e;
+      --danger-bg: rgba(207, 34, 46, 0.1);
+      --warn: #9a6700;
+      --warn-bg: rgba(154, 103, 0, 0.12);
+      --blue: #0969da;
+      --blue-bg: rgba(9, 105, 218, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 22px 40px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .pill.ok { color: var(--accent); background: var(--accent-bg); border-color: transparent; }
+    .pill.bad { color: var(--danger); background: var(--danger-bg); border-color: transparent; }
+    .pill.warn { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+    .pill.info { color: var(--blue); background: var(--blue-bg); border-color: transparent; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--fg);
+      font: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s, border-color 0.15s;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary {
+      background: var(--accent);
+      color: #081c15;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    html[data-theme="light"] button.primary { color: #ffffff; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat .k { color: var(--muted); font-size: 12px; }
+    .stat .v { font-size: 20px; font-weight: 600; margin-top: 2px; }
+
+    .schedule-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .adv-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .adv-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .adv-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .adv-row .field.grow {
+      flex: 1 1 320px;
+    }
+    .adv-row .field.grow input {
+      flex: 1;
+      min-width: 220px;
+    }
+    .adv-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+    .field input[type="number"],
+    .field input[type="text"],
+    .field input[type="password"],
+    .field select {
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font: inherit;
+    }
+    .field input[type="number"] { width: 64px; }
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--fg);
+      font-weight: 500;
+    }
+    .switch input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .row-select, #select-all { accent-color: var(--blue); width: 15px; height: 15px; cursor: pointer; vertical-align: middle; }
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 34px;
+      height: 19px;
+      vertical-align: middle;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s;
+    }
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.18s, background 0.18s;
+    }
+    .toggle input:checked + .toggle-slider {
+      background: var(--accent);
+      border-color: transparent;
+    }
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(15px);
+      background: #081c15;
+    }
+    html[data-theme="light"] .toggle input:checked + .toggle-slider::before {
+      background: #ffffff;
+    }
+    .toggle input:disabled + .toggle-slider {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .tabs button {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+    .tabs button.active {
+      background: var(--surface);
+      color: var(--fg);
+      font-weight: 600;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-box input[type="search"] {
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      width: 200px;
+      font: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    .prov-name { font-weight: 600; }
+    .prov-sub {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 7px;
+      height: 18px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid transparent;
+    }
+    .tag-chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      margin: 0;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0.75;
+    }
+    .tag-chip button:hover { opacity: 1; }
+    .tag-add-btn {
+      padding: 0 7px;
+      height: 18px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+    }
+    .tag-add-btn:hover { color: var(--fg); border-color: var(--accent); }
+    .tag-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tag-filter-btn {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .tag-filter-btn.active {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .tag-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .tag-modal-backdrop[hidden] { display: none; }
+    .tag-modal {
+      width: 360px;
+      max-width: calc(100vw - 32px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .tag-modal h3 { margin: 0 0 10px; font-size: 14px; }
+    .tag-modal-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tag-modal-input-row input {
+      flex: 1;
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font: inherit;
+    }
+    .tag-suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .model-select {
+      width: 220px;
+      max-width: 100%;
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font: inherit;
+    }
+    .interval-input {
+      width: 56px;
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font: inherit;
+    }
+    .err-msg {
+      color: var(--danger);
+      font-size: 11px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .ok-sub {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .reply-msg {
+      color: var(--fg);
+      opacity: 0.88;
+      font-size: 11px;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    details summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 500;
+      user-select: none;
+    }
+    .log-list {
+      margin-top: 10px;
+      max-height: 280px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+    }
+    .log-row {
+      display: grid;
+      grid-template-columns: 74px 48px 168px 185px minmax(0, 1fr) 72px;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 4px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .log-row.log-head {
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+    .log-row:last-child { border-bottom: none; }
+    .log-cell {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .log-time { color: var(--muted); }
+    .log-ms { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .empty { color: var(--muted); text-align: center; padding: 24px 0; }
+    .fail-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: var(--danger-bg);
+    }
+    .fail-banner[hidden] { display: none; }
+    .fail-banner-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .fail-banner-title {
+      color: var(--danger);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .fail-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--fg);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      cursor: pointer;
+    }
+    .fail-chip:hover { border-color: var(--danger); }
+    .fail-chip small { color: var(--danger); font-size: 11px; }
+    .fail-banner-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title-group">
+        <h1>供应商保活</h1>
+        <span class="pill" id="gw-pill">网关: 检测中…</span>
+        <span class="pill" id="bjt-pill">北京时间: --:--</span>
+      </div>
+      <div class="actions">
+        <button id="btn-refresh" type="button">刷新列表</button>
+        <button id="btn-save" type="button">保存配置</button>
+        <button id="btn-batch-on" type="button" hidden>批量启用</button>
+        <button id="btn-batch-off" type="button" hidden>批量停用</button>
+        <button id="btn-run-selected" type="button" disabled>测试已选 (0)</button>
+        <button id="btn-run-all" type="button" class="primary" title="立即给所有已开启保活开关的供应商执行一次保活">立即保活</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+      <div class="schedule-grid">
+        <label class="switch">
+          <span class="toggle">
+            <input type="checkbox" id="cfg-enabled" />
+            <span class="toggle-slider"></span>
+          </span>
+          开启定时自动保活
+        </label>
+        <label class="field">
+          北京时间
+          <input type="number" id="cfg-hour" min="0" max="23" /> 点起
+        </label>
+        <label class="field">
+          默认周期
+          <input type="number" id="cfg-days" min="1" max="30" /> 天
+        </label>
+        <label class="field">
+          随机抖动
+          <input type="number" id="cfg-jitter" min="0" max="180" /> 分钟
+        </label>
+        <label class="field">
+          单次最大输出
+          <input type="number" id="cfg-max-tokens" min="1" max="1024" /> Token
+        </label>
+      </div>
+      <div class="schedule-grid" style="margin-top: 10px;">
+        <label class="switch">
+          <span class="toggle">
+            <input type="checkbox" id="cfg-notify" />
+            <span class="toggle-slider"></span>
+          </span>
+          定时保活失败通知
+        </label>
+        <button type="button" id="btn-test-notify" style="padding: 3px 10px; font-size: 12px;">测试通知</button>
+      </div>
+      <details class="adv-box">
+        <summary>高级设置（提示词、网关与配置备份）</summary>
+        <div class="adv-rows">
+          <div class="adv-row">
+            <label class="field grow">
+              保活消息
+              <input type="text" id="cfg-prompt" />
+            </label>
+            <label class="field">
+              超时(秒)
+              <input type="number" id="cfg-timeout" min="5" max="120" />
+            </label>
+          </div>
+          <div class="adv-row">
+            <label class="field">
+              自定义网关
+              <input type="text" id="cfg-gateway" placeholder="默认自动读 gateway.json" style="width: 195px;" />
+            </label>
+            <label class="field">
+              网关 Key
+              <input type="password" id="cfg-key" placeholder="无鉴权可留空" style="width: 140px;" />
+            </label>
+            <div class="adv-actions">
+              <button type="button" id="btn-export-cfg">导出配置</button>
+              <button type="button" id="btn-import-cfg">导入配置</button>
+              <input type="file" id="import-file" accept=".json,application/json" hidden />
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="fail-banner" id="fail-banner" hidden></div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="tabs" id="filter-tabs">
+          <button type="button" data-filter="all" class="active">全部</button>
+          <button type="button" data-filter="enabled">已开启保活</button>
+          <button type="button" data-filter="manual">手动添加</button>
+          <button type="button" data-filter="plugin">插件登录</button>
+          <button type="button" data-filter="official">官方 API</button>
+        </div>
+        <div class="search-box">
+          <label class="switch" style="font-weight: 400; font-size: 12px; color: var(--muted);">
+            <input type="checkbox" id="hide-off" checked />
+            隐藏已关闭模型
+          </label>
+          <label class="switch" style="font-weight: 400; font-size: 12px; color: var(--muted);">
+            <input type="checkbox" id="hide-local" checked />
+            隐藏本地模型
+          </label>
+          <input type="search" id="search" placeholder="搜索供应商 / 模型 / 标签…" />
+        </div>
+      </div>
+      <div class="tag-bar" id="tag-bar" hidden></div>
+
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 34px;"><input type="checkbox" id="select-all" title="全选当前列表" /></th>
+              <th style="width: 64px;">启用</th>
+              <th>供应商</th>
+              <th>保活模型</th>
+              <th style="width: 88px;">周期(天)</th>
+              <th>最近状态</th>
+              <th style="width: 96px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <details open>
+        <summary style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="log-summary">最近保活记录 (0)</span>
+          <button type="button" id="btn-clear-logs" style="padding:2px 9px;font-size:12px;">清空记录</button>
+        </summary>
+        <div class="log-list" id="log-list"></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="tag-modal-backdrop" id="tag-modal-backdrop" hidden>
+    <div class="tag-modal">
+      <h3 id="tag-modal-title">管理标签</h3>
+      <div class="tag-modal-input-row">
+        <input type="text" id="tag-modal-input" maxlength="20" placeholder="输入新标签名，如：公益站、防删号" />
+        <button type="button" id="tag-modal-add" class="primary">添加</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">快速选用已有标签：</div>
+      <div class="tag-suggestions" id="tag-suggestions"></div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" id="tag-modal-close">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const qs = new URLSearchParams(location.search);
+    if (qs.get("theme") === "light") document.documentElement.dataset.theme = "light";
+
+    let appState = null;
+    let draftTargets = {};
+    let currentFilter = "all";
+    let activeTagFilter = "";
+    let filterFailedOnly = false;
+    let searchTerm = "";
+    let hideOff = true;
+    let hideLocal = true;
+    let dirty = false;
+    let autoSaveTimer = null;
+    let batchPollTimer = null;
+    let batchStartedAt = 0;
+    let editingTagProviderId = "";
+    const localPending = new Set();
+    const selectedIds = new Set();
+    let visibleSelectableIds = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "从未";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "从未";
+      const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+      if (diffSec < 60) return `${Math.max(0, diffSec)} 秒前`;
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分钟前`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小时前`;
+      return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function cleanResponseModel(providerId, respModel) {
+      if (!respModel) return "";
+      const prefix = `${providerId}/`;
+      return respModel.startsWith(prefix) ? respModel.slice(prefix.length) : respModel;
+    }
+
+    const apiBase = (() => {
+      try {
+        const u = new URL(location.href);
+        if (u.origin && u.origin !== "null") {
+          u.search = "";
+          u.hash = "";
+          return u.href.endsWith("/") ? u.href : u.href.replace(/[^/]*$/, "");
+        }
+      } catch {}
+      const uiOrigin = qs.get("uiOrigin") || "http://127.0.0.1:3495";
+      return uiOrigin.replace(/\/+$/, "") + "/";
+    })();
+
+    async function api(path, method = "GET", body) {
+      const target = new URL(String(path).replace(/^\/+/, ""), apiBase).href;
+      const opts = { method };
+      if (body !== undefined) {
+        opts.headers = { "Content-Type": "application/json", "X-Magpie-Keepalive": "1" };
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(target, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function isUserEditingInput() {
+      const el = document.activeElement;
+      return Boolean(el && ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName));
+    }
+
+    function syncDraftFromState(force = false) {
+      if (!appState) return;
+      if (force || (!dirty && !isUserEditingInput())) {
+        draftTargets = JSON.parse(JSON.stringify(appState.config.targets || {}));
+        $("cfg-enabled").checked = Boolean(appState.config.enabled);
+        $("cfg-hour").value = appState.config.scheduleHour ?? 9;
+        $("cfg-days").value = appState.config.intervalDays ?? 1;
+        $("cfg-jitter").value = appState.config.jitterMinutes ?? 20;
+        $("cfg-max-tokens").value = appState.config.maxTokens ?? 256;
+        $("cfg-prompt").value = appState.config.prompt || "直接说出你的模型名，不要思考也不要解释。";
+        $("cfg-timeout").value = appState.config.timeoutSec ?? 25;
+        $("cfg-gateway").value = appState.config.gatewayOverride || "";
+        $("cfg-key").value = appState.config.gatewayKey || "";
+        $("cfg-notify").checked = appState.config.notifyOnFail !== false;
+        if (force) dirty = false;
+      }
+    }
+
+    function renderStats() {
+      const providers = appState.providers || [];
+      const activeProviders = providers.filter((p) => !p.off);
+      const enabledCount = activeProviders.filter((p) => draftTargets[p.id]?.enabled).length;
+      const records = appState.records || {};
+      let okCount = 0;
+      let failCount = 0;
+      for (const p of activeProviders) {
+        const r = records[p.id];
+        if (r && !r.ok) failCount++;
+        if (draftTargets[p.id]?.enabled && r?.ok) okCount++;
+      }
+
+      $("gw-pill").textContent = `网关: ${appState.gatewayOrigin}`;
+      $("bjt-pill").textContent = `北京时间: ${String(appState.bjt.hour).padStart(2, "0")}:${String(appState.bjt.minute).padStart(2, "0")}`;
+
+      $("stats").innerHTML = `
+        <div class="stat"><div class="k">可用供应商</div><div class="v">${activeProviders.length}</div></div>
+        <div class="stat"><div class="k">已开启保活</div><div class="v">${enabledCount}</div></div>
+        <div class="stat"><div class="k">已启用保活成功</div><div class="v" style="color:var(--accent)">${okCount}</div></div>
+        <div class="stat">
+          <div class="k">最近保活失败</div>
+          <div class="v" style="color:${failCount ? "var(--danger)" : "var(--muted)"}">${failCount}</div>
+        </div>
+      `;
+    }
+
+    function getAllCustomTags() {
+      const set = new Set();
+      for (const t of Object.values(draftTargets || {})) {
+        for (const tag of t?.tags || []) {
+          if (tag) set.add(tag);
+        }
+      }
+      return Array.from(set).sort((a, b) => a.localeCompare(b, "zh-CN"));
+    }
+
+    function renderTagBar() {
+      const tags = getAllCustomTags();
+      const bar = $("tag-bar");
+      if (!tags.length) {
+        activeTagFilter = "";
+        bar.hidden = true;
+        return;
+      }
+      if (activeTagFilter && !tags.includes(activeTagFilter)) activeTagFilter = "";
+      bar.hidden = false;
+      bar.innerHTML =
+        `<span>自定义标签筛选:</span>` +
+        tags
+          .map(
+            (tag) =>
+              `<button type="button" class="tag-filter-btn${activeTagFilter === tag ? " active" : ""}" data-tag="${esc(tag)}">#${esc(tag)}</button>`
+          )
+          .join("") +
+        (activeTagFilter ? `<button type="button" class="tag-filter-btn" data-tag="">清除</button>` : "");
+    }
+
+    function renderTable() {
+      renderTagBar();
+      const providers = appState.providers || [];
+      const records = appState.records || {};
+      const running = new Set([...(appState.running || []), ...localPending]);
+      const q = searchTerm.trim().toLowerCase();
+
+      const filtered = providers.filter((p) => {
+        if (hideOff && p.off) return false;
+        if (hideLocal && p.sourceType === "local") return false;
+        const t = draftTargets[p.id] || {};
+        const pTags = Array.isArray(t.tags) ? t.tags : [];
+        if (currentFilter === "enabled" && !t.enabled) return false;
+        if (["manual", "plugin", "official", "local"].includes(currentFilter) && p.sourceType !== currentFilter) return false;
+        if (activeTagFilter && !pTags.includes(activeTagFilter)) return false;
+        if (filterFailedOnly) {
+          const r = records[p.id];
+          if (!r || r.ok) return false;
+        }
+        if (q) {
+          const hay = `${p.id} ${p.displayName} ${p.hostLabel} ${p.sourceLabel} ${pTags.join(" ")} ${p.models.join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = $("tbody");
+      visibleSelectableIds = filtered.filter((p) => !p.off && p.models.length > 0).map((p) => p.id);
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty">没有匹配的供应商</td></tr>`;
+        updateSelectionUi();
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((p) => {
+          const t = draftTargets[p.id] || { enabled: false, model: p.models[0] || "", intervalDays: 0 };
+          const selectedModel = (t.model && p.models.includes(t.model)) ? t.model : (p.models[0] || "");
+          const rec = records[p.id];
+          const isRunning = running.has(p.id);
+
+          const nextLabel = appState.nextRuns?.[p.id] || "";
+          const nextHtml = t.enabled && nextLabel ? `<div class="ok-sub" style="color:var(--blue);">下次: ${esc(nextLabel)}</div>` : "";
+          let statusHtml = `<span class="pill">未测试</span>${nextHtml}`;
+          if (isRunning) {
+            statusHtml = `<span class="pill info">测试中…</span>`;
+          } else if (rec) {
+            if (rec.ok) {
+              const respNorm = cleanResponseModel(p.id, rec.responseModel);
+              const modelRow =
+                respNorm && respNorm !== rec.model
+                  ? `<div class="ok-sub" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="实际返回模型: ${esc(respNorm)}">实际: ${esc(respNorm)}</div>`
+                  : "";
+              const fpTag = rec.systemFingerprint
+                ? ` · <span style="border-bottom:1px dotted var(--muted);cursor:help;" title="system_fingerprint: ${esc(rec.systemFingerprint)}">指纹</span>`
+                : "";
+              const fallbackRow = rec.fallbackFrom
+                ? `<div class="ok-sub" style="color:var(--warn);">兜底切换: ${esc(rec.fallbackFrom)} → ${esc(rec.model)}</div>`
+                : "";
+              statusHtml = `
+                <span class="pill ok">成功 · ${rec.latencyMs}ms</span>
+                ${rec.replyPreview ? `<div class="reply-msg" title="${esc(rec.replyPreview)}">${esc(rec.replyPreview)}</div>` : ""}
+                <div class="ok-sub">上次成功: ${fmtTime(rec.lastOkAt)}${rec.tokens ? ` · ${rec.tokens} tok` : ""}${fpTag}</div>
+                ${fallbackRow}
+                ${modelRow}
+                ${nextHtml}
+              `;
+            } else {
+              const streakTag = rec.failStreak >= 2 ? ` · 连续 ${rec.failStreak} 次` : "";
+              statusHtml = `
+                <span class="pill bad">失败${rec.status ? ` (${rec.status})` : ""}${streakTag}</span>
+                <div class="err-msg" title="${esc(rec.error)}">${esc(rec.error)}</div>
+                ${rec.lastOkAt ? `<div class="ok-sub">上次成功: ${fmtTime(rec.lastOkAt)}</div>` : ""}
+                ${nextHtml}
+              `;
+            }
+          }
+
+          const options = p.models.length
+            ? p.models
+                .map((m) => `<option value="${esc(m)}"${m === selectedModel ? " selected" : ""}>${esc(m)}</option>`)
+                .join("")
+            : `<option value="">（供应商未勾选模型）</option>`;
+
+          const canTest = !p.off && p.models.length > 0;
+          return `
+            <tr data-id="${esc(p.id)}">
+              <td>
+                <input type="checkbox" class="row-select" ${selectedIds.has(p.id) && canTest ? "checked" : ""} ${canTest ? "" : "disabled"} />
+              </td>
+              <td>
+                <label class="toggle" title="${t.enabled ? "已开启定时保活" : "未开启定时保活"}">
+                  <input type="checkbox" class="row-enable" ${t.enabled ? "checked" : ""} ${canTest ? "" : "disabled"} />
+                  <span class="toggle-slider"></span>
+                </label>
+              </td>
+              <td>
+                <div class="prov-name">${esc(p.displayName)}</div>
+                <div class="prov-sub">
+                  <span class="pill info" style="padding:0 6px;font-size:10px;">${esc(p.sourceLabel || "官方 API")}</span>
+                  ${p.off ? `<span class="pill warn" style="padding:0 6px;font-size:10px;">已关闭</span>` : ""}
+                  ${(Array.isArray(t.tags) ? t.tags : [])
+                    .map(
+                      (tag) =>
+                        `<span class="tag-chip">#${esc(tag)}<button type="button" class="btn-tag-del" data-tag="${esc(tag)}" title="移除标签">×</button></span>`
+                    )
+                    .join("")}
+                  <button type="button" class="tag-add-btn btn-tag-open">+ 标签</button>
+                  ${p.hostLabel ? `<span>${esc(p.hostLabel)}</span>` : ""}
+                </div>
+              </td>
+              <td>
+                <select class="model-select" ${!p.models.length ? "disabled" : ""}>${options}</select>
+              </td>
+              <td>
+                <input type="number" class="interval-input" min="1" max="30" placeholder="默认" value="${t.intervalDays || ""}" />
+              </td>
+              <td>${statusHtml}</td>
+              <td>
+                <button type="button" class="btn-ping" ${isRunning || p.off || !selectedModel ? "disabled" : ""}>${isRunning ? "测试中…" : "立即测试"}</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+      updateSelectionUi();
+    }
+
+    function updateSelectionUi() {
+      const validIds = new Set(
+        (appState?.providers || []).filter((p) => !p.off && p.models.length > 0).map((p) => p.id)
+      );
+      for (const id of Array.from(selectedIds)) {
+        if (!validIds.has(id)) selectedIds.delete(id);
+      }
+      const btn = $("btn-run-selected");
+      btn.textContent = `测试已选 (${selectedIds.size})`;
+      btn.disabled = selectedIds.size === 0;
+      $("btn-batch-on").hidden = selectedIds.size === 0;
+      $("btn-batch-off").hidden = selectedIds.size === 0;
+
+      const allBox = $("select-all");
+      const selectedVisible = visibleSelectableIds.filter((id) => selectedIds.has(id)).length;
+      allBox.disabled = visibleSelectableIds.length === 0;
+      allBox.checked = visibleSelectableIds.length > 0 && selectedVisible === visibleSelectableIds.length;
+      allBox.indeterminate = selectedVisible > 0 && selectedVisible < visibleSelectableIds.length;
+    }
+
+    function renderLogs() {
+      const history = appState.history || [];
+      $("log-summary").textContent = `最近保活记录 (${history.length})`;
+      const box = $("log-list");
+      if (!history.length) {
+        box.innerHTML = `<div class="empty" style="padding:10px 0;">暂无记录</div>`;
+        return;
+      }
+      const headHtml = `
+        <div class="log-row log-head">
+          <span>时间</span>
+          <span>状态</span>
+          <span>供应商</span>
+          <span>模型</span>
+          <span>回复 / 报错</span>
+          <span style="text-align:right;">耗时</span>
+        </div>
+      `;
+      box.innerHTML =
+        headHtml +
+        history
+          .slice(0, 30)
+          .map((h) => {
+            const respNorm = cleanResponseModel(h.providerId, h.responseModel);
+            const modelText = respNorm && respNorm !== h.model ? `${h.model} → ${respNorm}` : h.model;
+            const modelTitle = h.systemFingerprint ? `${modelText} | system_fingerprint: ${h.systemFingerprint}` : modelText;
+            const detailText = h.ok ? h.replyPreview || "—" : h.error || "失败";
+            const detailColor = h.ok ? (h.replyPreview ? "var(--fg)" : "var(--muted)") : "var(--danger)";
+            return `
+              <div class="log-row">
+                <span class="log-cell log-time" title="${esc(h.at)}">${fmtTime(h.at)}</span>
+                <span class="log-cell" style="color:${h.ok ? "var(--accent)" : "var(--danger)"};font-weight:600;">${h.ok ? "OK" : "FAIL"}</span>
+                <span class="log-cell" title="${esc(h.displayName)}">${esc(h.displayName)}</span>
+                <span class="log-cell" style="color:var(--muted);" title="${esc(modelTitle)}">${esc(modelText)}</span>
+                <span class="log-cell" style="color:${detailColor};" title="${esc(detailText)}">${esc(detailText)}</span>
+                <span class="log-cell log-ms">${h.latencyMs}ms</span>
+              </div>
+            `;
+          })
+          .join("");
+    }
+
+    function renderFailBanner() {
+      const banner = $("fail-banner");
+      const providers = appState?.providers || [];
+      const records = appState?.records || {};
+      const failed = providers.filter((p) => {
+        if (hideOff && p.off) return false;
+        const r = records[p.id];
+        return Boolean(r && !r.ok);
+      });
+      if (!failed.length) {
+        banner.hidden = true;
+        banner.innerHTML = "";
+        return;
+      }
+      banner.hidden = false;
+      const chips = failed
+        .map((p) => {
+          const r = records[p.id];
+          const reason = r.status ? `HTTP ${r.status}` : (r.error || "失败").slice(0, 22);
+          const streak = r.failStreak >= 2 ? ` ×${r.failStreak}` : "";
+          return `<button type="button" class="fail-chip" data-fail-id="${esc(p.id)}" title="${esc(r.error || "失败")}"><span>${esc(p.displayName)}</span><small>${esc(reason)}${streak}</small></button>`;
+        })
+        .join("");
+      banner.innerHTML = `
+        <div class="fail-banner-left">
+          <span class="fail-banner-title">失败站点 (${failed.length})</span>
+          ${chips}
+        </div>
+        <div class="fail-banner-actions">
+          <button type="button" id="btn-banner-filter">${filterFailedOnly ? "显示全部" : "仅看失败"}</button>
+          <button type="button" id="btn-retry-failed">重试失败</button>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      if (!appState) return;
+      renderStats();
+      renderFailBanner();
+      renderTable();
+      renderLogs();
+    }
+
+    function startBatchPoll() {
+      stopBatchPoll();
+      batchStartedAt = Date.now();
+      batchPollTimer = setInterval(async () => {
+        try {
+          const fresh = await api("/api/state");
+          appState = fresh;
+          for (const id of Array.from(localPending)) {
+            const rec = fresh.records?.[id];
+            const finished = rec?.lastRunAt && Date.parse(rec.lastRunAt) >= batchStartedAt && !(fresh.running || []).includes(id);
+            if (finished) localPending.delete(id);
+          }
+          renderAll();
+        } catch {}
+      }, 2000);
+    }
+
+    function stopBatchPoll() {
+      if (batchPollTimer) {
+        clearInterval(batchPollTimer);
+        batchPollTimer = null;
+      }
+    }
+
+    async function loadState(force = false) {
+      try {
+        appState = await api("/api/state");
+        syncDraftFromState(force);
+        renderAll();
+      } catch (err) {
+        toast(`加载失败: ${err.message}`);
+      }
+    }
+
+    function scheduleAutoSave() {
+      dirty = true;
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(async () => {
+        autoSaveTimer = null;
+        if (!dirty) return;
+        const ok = await saveConfig(true);
+        if (ok) {
+          renderAll();
+          toast("已自动保存");
+        }
+      }, 600);
+    }
+
+    async function saveConfig(silent = false) {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = null;
+      const payload = {
+        enabled: $("cfg-enabled").checked,
+        scheduleHour: Number($("cfg-hour").value),
+        intervalDays: Number($("cfg-days").value),
+        jitterMinutes: Number($("cfg-jitter").value),
+        maxTokens: Number($("cfg-max-tokens").value),
+        prompt: $("cfg-prompt").value,
+        timeoutSec: Number($("cfg-timeout").value),
+        gatewayOverride: $("cfg-gateway").value,
+        gatewayKey: $("cfg-key").value,
+        notifyOnFail: $("cfg-notify").checked,
+        targets: draftTargets,
+      };
+      try {
+        appState = await api("/api/config", "POST", payload);
+        syncDraftFromState(true);
+        if (!silent) {
+          renderAll();
+          toast("配置已保存");
+        }
+        return true;
+      } catch (err) {
+        toast(`保存失败: ${err.message}`);
+        return false;
+      }
+    }
+
+    $("tbody").addEventListener("change", (e) => {
+      const tr = e.target.closest("tr[data-id]");
+      if (!tr) return;
+      const id = tr.dataset.id;
+      if (e.target.classList.contains("row-select")) {
+        if (e.target.checked) selectedIds.add(id);
+        else selectedIds.delete(id);
+        updateSelectionUi();
+        return;
+      }
+      const p = appState.providers.find((x) => x.id === id);
+      const cur = draftTargets[id] || { enabled: false, model: p?.models?.[0] || "", intervalDays: 0 };
+      if (e.target.classList.contains("row-enable")) {
+        cur.enabled = e.target.checked;
+        if (!cur.model && p?.models?.[0]) cur.model = p.models[0];
+      } else if (e.target.classList.contains("model-select")) {
+        cur.model = e.target.value;
+      } else if (e.target.classList.contains("interval-input")) {
+        cur.intervalDays = e.target.value ? Number(e.target.value) : 0;
+      }
+      draftTargets[id] = cur;
+      renderStats();
+      scheduleAutoSave();
+    });
+
+    $("select-all").addEventListener("change", (e) => {
+      if (e.target.checked) {
+        for (const id of visibleSelectableIds) selectedIds.add(id);
+      } else {
+        for (const id of visibleSelectableIds) selectedIds.delete(id);
+      }
+      renderTable();
+    });
+
+    async function saveProviderTags(providerId, nextTags) {
+      try {
+        appState = await api("/api/tags", "POST", { providerId, tags: nextTags });
+        const cur = draftTargets[providerId] || { enabled: false, model: "", intervalDays: 0 };
+        draftTargets[providerId] = { ...cur, tags: appState.config.targets?.[providerId]?.tags || nextTags };
+        renderTable();
+      } catch (err) {
+        toast(`标签保存失败: ${err.message}`);
+      }
+    }
+
+    function openTagModal(providerId) {
+      editingTagProviderId = providerId;
+      const p = appState.providers.find((x) => x.id === providerId);
+      $("tag-modal-title").textContent = `管理标签 · ${p?.displayName || providerId}`;
+      $("tag-modal-input").value = "";
+      renderTagSuggestions();
+      $("tag-modal-backdrop").hidden = false;
+      $("tag-modal-input").focus();
+    }
+
+    function renderTagSuggestions() {
+      const defaults = ["公益站", "防删号", "主力", "白嫖"];
+      const all = Array.from(new Set([...defaults, ...getAllCustomTags()]));
+      const curTags = draftTargets[editingTagProviderId]?.tags || [];
+      $("tag-suggestions").innerHTML = all
+        .map(
+          (tag) =>
+            `<button type="button" class="tag-filter-btn${curTags.includes(tag) ? " active" : ""}" data-suggest-tag="${esc(tag)}">#${esc(tag)}</button>`
+        )
+        .join("");
+    }
+
+    $("tbody").addEventListener("click", async (e) => {
+      const delTagBtn = e.target.closest(".btn-tag-del");
+      if (delTagBtn) {
+        const tr = delTagBtn.closest("tr[data-id]");
+        const id = tr.dataset.id;
+        const tag = delTagBtn.dataset.tag;
+        const curTags = (draftTargets[id]?.tags || []).filter((x) => x !== tag);
+        await saveProviderTags(id, curTags);
+        return;
+      }
+      const openTagBtn = e.target.closest(".btn-tag-open");
+      if (openTagBtn) {
+        const tr = openTagBtn.closest("tr[data-id]");
+        openTagModal(tr.dataset.id);
+        return;
+      }
+      const btn = e.target.closest(".btn-ping");
+      if (!btn) return;
+      const tr = btn.closest("tr[data-id]");
+      const id = tr.dataset.id;
+      const model = tr.querySelector(".model-select")?.value;
+      if (localPending.has(id)) return;
+      localPending.add(id);
+      renderTable();
+      try {
+        if (dirty) {
+          const saved = await saveConfig(true);
+          if (!saved) return;
+        }
+        const res = await api("/api/ping", "POST", { providerId: id, model });
+        appState = res.state;
+        toast(res.result?.ok ? `${id} 保活成功 (${res.result.latencyMs}ms)` : `${id} 保活失败: ${res.result?.error || ""}`);
+      } catch (err) {
+        toast(`测试失败: ${err.message}`);
+        await loadState();
+      } finally {
+        localPending.delete(id);
+        renderAll();
+      }
+    });
+
+    for (const id of ["cfg-enabled", "cfg-notify", "cfg-hour", "cfg-days", "cfg-jitter", "cfg-max-tokens", "cfg-prompt", "cfg-timeout", "cfg-gateway", "cfg-key"]) {
+      $(id).addEventListener("change", () => { scheduleAutoSave(); });
+      if (id !== "cfg-enabled" && id !== "cfg-notify") {
+        $(id).addEventListener("input", () => { scheduleAutoSave(); });
+      }
+    }
+
+    async function batchSetEnabled(flag) {
+      const ids = Array.from(selectedIds);
+      if (!ids.length) return;
+      for (const id of ids) {
+        const p = appState.providers.find((x) => x.id === id);
+        if (!p || p.off || !p.models.length) continue;
+        const cur = draftTargets[id] || { enabled: false, model: p.models[0] || "", intervalDays: 0, tags: [] };
+        draftTargets[id] = { ...cur, enabled: flag, model: cur.model || p.models[0] || "" };
+      }
+      const ok = await saveConfig(true);
+      if (ok) {
+        renderAll();
+        toast(`已批量${flag ? "启用" : "停用"} ${ids.length} 个站点`);
+      }
+    }
+    $("btn-batch-on").addEventListener("click", () => batchSetEnabled(true));
+    $("btn-batch-off").addEventListener("click", () => batchSetEnabled(false));
+
+    $("btn-export-cfg").addEventListener("click", async () => {
+      try {
+        const data = await api("/api/export");
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `magpie-keepalive-config-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        toast("配置已导出");
+      } catch (err) {
+        toast(`导出失败: ${err.message}`);
+      }
+    });
+
+    $("btn-import-cfg").addEventListener("click", () => $("import-file").click());
+    $("import-file").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        appState = await api("/api/import", "POST", parsed);
+        syncDraftFromState(true);
+        renderAll();
+        toast("配置已导入并生效");
+      } catch (err) {
+        toast(`导入失败: ${err.message}`);
+      }
+    });
+
+    $("fail-banner").addEventListener("click", async (e) => {
+      const chip = e.target.closest(".fail-chip[data-fail-id]");
+      if (chip) {
+        const id = chip.dataset.failId;
+        const row = document.querySelector(`#tbody tr[data-id="${CSS.escape(id)}"]`);
+        if (row) {
+          row.scrollIntoView({ behavior: "smooth", block: "center" });
+          row.style.outline = "1px solid var(--danger)";
+          setTimeout(() => { row.style.outline = ""; }, 1600);
+        } else {
+          filterFailedOnly = true;
+          renderAll();
+        }
+        return;
+      }
+      if (e.target.closest("#btn-banner-filter")) {
+        filterFailedOnly = !filterFailedOnly;
+        renderAll();
+        return;
+      }
+      const retryBtn = e.target.closest("#btn-retry-failed");
+      if (retryBtn) {
+        const providers = appState?.providers || [];
+        const records = appState?.records || {};
+        const ids = providers
+          .filter((p) => !p.off && p.models.length > 0 && records[p.id] && !records[p.id].ok)
+          .map((p) => p.id);
+        if (!ids.length) return;
+        retryBtn.disabled = true;
+        retryBtn.textContent = "重试中…";
+        for (const id of ids) localPending.add(id);
+        renderTable();
+        startBatchPoll();
+        try {
+          const res = await api("/api/ping", "POST", { providerIds: ids });
+          appState = res.state;
+          const ok = (res.results || []).filter((r) => r.ok).length;
+          toast(`失败重试完成: ${ok}/${(res.results || []).length} 成功`);
+        } catch (err) {
+          toast(`重试失败: ${err.message}`);
+          await loadState();
+        } finally {
+          stopBatchPoll();
+          for (const id of ids) localPending.delete(id);
+          renderAll();
+        }
+      }
+    });
+
+    $("btn-test-notify").addEventListener("click", async () => {
+      const btn = $("btn-test-notify");
+      btn.disabled = true;
+      try {
+        await api("/api/notify/test", "POST", {});
+        toast("已发送系统通知，请查看右下角通知中心");
+      } catch (err) {
+        toast(`发送失败: ${err.message}`);
+      } finally {
+        setTimeout(() => { btn.disabled = false; }, 1200);
+      }
+    });
+
+    $("btn-clear-logs").addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        appState = await api("/api/history/clear", "POST", {});
+        renderLogs();
+        toast("保活记录已清空");
+      } catch (err) {
+        toast(`清空失败: ${err.message}`);
+      }
+    });
+
+    $("tag-bar").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-tag]");
+      if (!btn) return;
+      const tag = btn.dataset.tag;
+      activeTagFilter = activeTagFilter === tag ? "" : tag;
+      renderTable();
+    });
+
+    $("tag-suggestions").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-suggest-tag]");
+      if (!btn || !editingTagProviderId) return;
+      const tag = btn.dataset.suggestTag;
+      const curTags = draftTargets[editingTagProviderId]?.tags || [];
+      const nextTags = curTags.includes(tag) ? curTags.filter((x) => x !== tag) : [...curTags, tag];
+      await saveProviderTags(editingTagProviderId, nextTags);
+      renderTagSuggestions();
+    });
+
+    async function addTagFromInput() {
+      if (!editingTagProviderId) return;
+      const tag = $("tag-modal-input").value.trim().slice(0, 20);
+      if (!tag) return;
+      const curTags = draftTargets[editingTagProviderId]?.tags || [];
+      if (!curTags.includes(tag)) {
+        await saveProviderTags(editingTagProviderId, [...curTags, tag]);
+      }
+      $("tag-modal-input").value = "";
+      renderTagSuggestions();
+    }
+
+    $("tag-modal-add").addEventListener("click", addTagFromInput);
+    $("tag-modal-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addTagFromInput();
+      }
+    });
+    $("tag-modal-close").addEventListener("click", () => { $("tag-modal-backdrop").hidden = true; });
+    $("tag-modal-backdrop").addEventListener("click", (e) => {
+      if (e.target === $("tag-modal-backdrop")) $("tag-modal-backdrop").hidden = true;
+    });
+
+    $("filter-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-filter]");
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      $("filter-tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+      renderTable();
+    });
+
+    $("search").addEventListener("input", (e) => {
+      searchTerm = e.target.value;
+      renderTable();
+    });
+    $("hide-off").addEventListener("change", (e) => {
+      hideOff = e.target.checked;
+      renderTable();
+    });
+    $("hide-local").addEventListener("change", (e) => {
+      hideLocal = e.target.checked;
+      renderTable();
+    });
+
+    $("btn-refresh").addEventListener("click", () => loadState(false));
+    $("btn-save").addEventListener("click", () => saveConfig(false));
+    $("btn-run-selected").addEventListener("click", async () => {
+      const ids = Array.from(selectedIds);
+      if (!ids.length) return;
+      const btn = $("btn-run-selected");
+      btn.disabled = true;
+      btn.textContent = `测试中 (${ids.length})…`;
+      for (const id of ids) localPending.add(id);
+      renderTable();
+      startBatchPoll();
+      try {
+        if (dirty) {
+          const saved = await saveConfig(true);
+          if (!saved) return;
+        }
+        const res = await api("/api/ping", "POST", { providerIds: ids });
+        appState = res.state;
+        const ok = (res.results || []).filter((r) => r.ok).length;
+        toast(`批量测试完成: ${ok}/${(res.results || []).length} 成功`);
+      } catch (err) {
+        toast(`批量测试失败: ${err.message}`);
+        await loadState();
+      } finally {
+        stopBatchPoll();
+        for (const id of ids) localPending.delete(id);
+        renderAll();
+      }
+    });
+    $("btn-run-all").addEventListener("click", async () => {
+      const btn = $("btn-run-all");
+      const enabledIds = (appState?.providers || [])
+        .filter((p) => !p.off && draftTargets[p.id]?.enabled)
+        .map((p) => p.id);
+      btn.disabled = true;
+      btn.textContent = "执行中…";
+      for (const id of enabledIds) localPending.add(id);
+      renderTable();
+      startBatchPoll();
+      try {
+        if (dirty) {
+          const saved = await saveConfig(true);
+          if (!saved) return;
+        }
+        const res = await api("/api/ping", "POST", { all: true });
+        appState = res.state;
+        const ok = (res.results || []).filter((r) => r.ok).length;
+        toast(`全量保活完成: ${ok}/${(res.results || []).length} 成功`);
+      } catch (err) {
+        toast(`执行失败: ${err.message}`);
+      } finally {
+        stopBatchPoll();
+        for (const id of enabledIds) localPending.delete(id);
+        btn.disabled = false;
+        btn.textContent = "立即保活";
+        renderAll();
+      }
+    });
+
+    loadState(true);
+    setInterval(() => loadState(false), 30_000);
+  </script>
+</body>
+</html>

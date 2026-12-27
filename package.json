@@ -1,0 +1,60 @@
+{
+  "name": "magpie-provider-keepalive",
+  "version": "0.1.0",
+  "description": "Lightweight Magpie sidebar plugin for scheduled provider/model keepalive pings with zero request-gate interception.",
+  "type": "module",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "server.mjs",
+    "public",
+    "page",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/IveDoodle/magpie-provider-keepalive.git"
+  },
+  "homepage": "https://github.com/IveDoodle/magpie-provider-keepalive#readme",
+  "bugs": {
+    "url": "https://github.com/IveDoodle/magpie-provider-keepalive/issues"
+  },
+  "author": "IveDoodle",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-page",
+    "magpie-plugin",
+    "keepalive",
+    "healthcheck"
+  ],
+  "license": "MIT",
+  "magpie": {
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMwRTRBM0EiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMEEyRTI2Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwdWxzZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMzREMzk5Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzZFRTdCNyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjMwLjUiIGhlaWdodD0iMzAuNSIgcng9IjgiIGZpbGw9InVybCgjYmcpIiBzdHJva2U9IiMzNEQzOTkiIHN0cm9rZS1vcGFjaXR5PSIwLjM1IiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDxwYXRoIGQ9Ik01IDE3aDQuNWwyLjMtNi4yIDMuOCAxMS40IDMuMS04LjIgMi4xIDNIMjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNwdWxzZSkiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIyNS41IiBjeT0iMTciIHI9IjIuMiIgZmlsbD0iI0E3RjNEMCIvPgo8L3N2Zz4K",
+    "compactInstalledRow": true,
+    "page": {
+      "title": "Provider Keepalive",
+      "titles": {
+        "zh": "供应商保活",
+        "zh-TW": "供應商保活",
+        "en": "Provider Keepalive"
+      },
+      "file": "page/index.html",
+      "icon": "page/icon.svg",
+      "service": {
+        "port": 3495,
+        "option": "port"
+      }
+    },
+    "options": {
+      "port": 3495
+    },
+    "permissions": []
+  }
+}
